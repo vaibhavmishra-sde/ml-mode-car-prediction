@@ -19,9 +19,11 @@ CORS(app)
 
 try:
     model = joblib.load(MODEL_PATH)
+    model_load_error = None
 except Exception as exc:
     print(f"Error loading model: {exc}")
     model = None
+    model_load_error = exc
 
 
 def calculate_model_metrics():
@@ -72,7 +74,7 @@ def contact_page():
 @app.route("/api/predict", methods=["POST"])
 def predict_api():
     if model is None:
-        return jsonify({"error": "Model not loaded on server"}), 500
+        return jsonify({"error": "Model not loaded on server", "details": str(model_load_error)}), 500
 
     try:
         data = request.get_json() or {}
