@@ -10,7 +10,7 @@ app = Flask(__name__, static_folder='../frontend')
 CORS(app)
 
 # Load the model
-MODEL_PATH = os.path.join(os.path.dirname(__file__), '..', 'model', 'car_price_model.pkl')
+MODEL_PATH = os.path.join(os.path.dirname(__file__), '..', 'model', 'baseline_model.pkl')
 
 try:
     model = joblib.load(MODEL_PATH)

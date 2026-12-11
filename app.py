@@ -11,7 +11,7 @@ from sklearn.model_selection import train_test_split
 
 BASE_DIR = os.path.dirname(__file__)
 FRONTEND_DIR = os.path.join(BASE_DIR, "projects", "frontend")
-MODEL_PATH = os.path.join(BASE_DIR, "projects", "model", "car_price_model.pkl")
+MODEL_PATH = os.path.join(BASE_DIR, "projects", "model", "baseline_model.pkl")
 DATASET_PATH = os.path.join(BASE_DIR, "projects", "dataset", "tata_vehicle_price_dataset_v2.csv")
 
 app = Flask(__name__, static_folder=FRONTEND_DIR)
