@@ -1,4 +1,5 @@
 import os
+from datetime import date
 
 import joblib
 import pandas as pd
@@ -68,11 +69,6 @@ def contact_page():
     return send_from_directory(FRONTEND_DIR, "contact.html")
 
 
-@app.route("/team")
-def team_page():
-    return send_from_directory(FRONTEND_DIR, "team.html")
-
-
 @app.route("/api/predict", methods=["POST"])
 def predict_api():
     if model is None:
@@ -81,8 +77,11 @@ def predict_api():
     try:
         data = request.get_json() or {}
 
-        current_year = 2026
-        data["Car_Age"] = current_year - int(data.get("Year", current_year))
+        current_year = date.today().year
+        year = int(data.get("Year", current_year))
+        if year < 1990 or year > current_year:
+            return jsonify({"error": f"Year must be between 1990 and {current_year}."}), 400
+        data["Car_Age"] = current_year - year
 
         numerical_fields = [
             "Year",
@@ -97,6 +96,9 @@ def predict_api():
         ]
         for key in numerical_fields:
             data[key] = float(data.get(key, 0))
+
+        if data["Kms_Driven"] < 0 or data["Present_Price"] <= 0:
+            return jsonify({"error": "Distance must be non-negative and present price must be greater than zero."}), 400
 
         prediction = model.predict(pd.DataFrame([data]))
 

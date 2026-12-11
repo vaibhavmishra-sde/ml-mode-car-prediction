@@ -94,7 +94,7 @@ bashpython app.py
 
 The app will start on http://localhost:5000
 
-RouteDescription/Home page/predictCar price prediction form/aboutAbout the project/contactContact page/teamTeam information/api/predictPOST endpoint for predictions (JSON)
+Routes: `/` home, `/predict` vehicle prediction form, `/about` project information, `/contact` support, and `/api/predict` for JSON predictions.
 
 
 🔌 API Usage

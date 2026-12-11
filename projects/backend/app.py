@@ -1,4 +1,5 @@
 import os
+from datetime import date
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import pandas as pd
@@ -36,10 +37,6 @@ def about_page():
 def contact_page():
     return send_from_directory(app.static_folder, 'contact.html')
 
-@app.route('/team')
-def team_page():
-    return send_from_directory(app.static_folder, 'team.html')
-
 # --- API Routes ---
 
 @app.route('/api/predict', methods=['POST'])
@@ -51,7 +48,7 @@ def predict_api():
         data = request.get_json()
         
         # Calculate Car_Age as it's a required feature for the model
-        current_year = 2026
+        current_year = date.today().year
         if 'Year' in data:
             data['Car_Age'] = current_year - int(data['Year'])
         else:
