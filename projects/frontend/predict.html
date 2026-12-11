@@ -147,9 +147,10 @@
                 <div class="price-display" id="predicted-price">₹ 0.00 Lakhs</div>
                 <div style="display: flex; justify-content: center; gap: 20px; margin-top: 20px;">
                     <div style="background: #e2e8f0; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; font-weight: 600;">
-                        Reliability Score: 94%
+                        Reliability Score: <span id="reliability-score">Calculating...</span>
                     </div>
                 </div>
+                <p id="model-metrics" style="margin-top: 12px; color: var(--text-muted); font-size: 0.85rem;"></p>
                 <p style="margin-top: 30px; font-size: 0.85rem; color: var(--text-muted); max-width: 600px; margin-inline: auto;">
                     This prediction is based on our current AI model trained on historical resale data. Actual prices may vary based on vehicle condition and local demand.
                 </p>
@@ -222,6 +223,20 @@
         const resultImage = document.getElementById('car-result-image');
         const predictedPrice = document.getElementById('predicted-price');
         const carTitle = document.getElementById('car-title');
+        const reliabilityScore = document.getElementById('reliability-score');
+        const modelMetrics = document.getElementById('model-metrics');
+
+        fetch('/api/metrics')
+            .then(response => response.json())
+            .then(metrics => {
+                if (metrics.error) throw new Error(metrics.error);
+                reliabilityScore.textContent = `${metrics.within_10_percent}%`;
+                modelMetrics.textContent = `Test R²: ${(metrics.r2_score * 100).toFixed(1)}% • Average error: ₹${metrics.mae_lakhs.toFixed(2)} Lakhs • ${metrics.test_samples} test vehicles`;
+            })
+            .catch(() => {
+                reliabilityScore.textContent = 'Unavailable';
+                modelMetrics.textContent = 'Model evaluation metrics are currently unavailable.';
+            });
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();

@@ -4,11 +4,14 @@ import joblib
 import pandas as pd
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
+from sklearn.metrics import mean_absolute_error, r2_score
+from sklearn.model_selection import train_test_split
 
 
 BASE_DIR = os.path.dirname(__file__)
 FRONTEND_DIR = os.path.join(BASE_DIR, "projects", "frontend")
 MODEL_PATH = os.path.join(BASE_DIR, "projects", "model", "car_price_model.pkl")
+DATASET_PATH = os.path.join(BASE_DIR, "projects", "dataset", "tata_vehicle_price_dataset_v2.csv")
 
 app = Flask(__name__, static_folder=FRONTEND_DIR)
 CORS(app)
@@ -18,6 +21,31 @@ try:
 except Exception as exc:
     print(f"Error loading model: {exc}")
     model = None
+
+
+def calculate_model_metrics():
+    """Evaluate the saved model on a reproducible held-out dataset split."""
+    if model is None or not os.path.exists(DATASET_PATH):
+        return None
+
+    dataset = pd.read_csv(DATASET_PATH)
+    features = dataset.drop(columns=["Selling_Price"])
+    target = dataset["Selling_Price"]
+    _, test_features, _, test_target = train_test_split(
+        features, target, test_size=0.2, random_state=42
+    )
+    predictions = model.predict(test_features)
+    absolute_errors = (predictions - test_target).abs()
+    within_ten_percent = (
+        absolute_errors / test_target.replace(0, 1) <= 0.10
+    ).mean() * 100
+
+    return {
+        "r2_score": round(float(r2_score(test_target, predictions)), 4),
+        "mae_lakhs": round(float(mean_absolute_error(test_target, predictions)), 2),
+        "within_10_percent": round(float(within_ten_percent), 1),
+        "test_samples": int(len(test_target)),
+    }
 
 
 @app.route("/")
@@ -76,6 +104,14 @@ def predict_api():
     except Exception as exc:
         print(f"Prediction error: {exc}")
         return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/metrics")
+def metrics_api():
+    metrics = calculate_model_metrics()
+    if metrics is None:
+        return jsonify({"error": "Model or evaluation dataset is unavailable"}), 500
+    return jsonify(metrics)
 
 
 @app.route("/<path:path>")
